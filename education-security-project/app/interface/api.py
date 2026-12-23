@@ -10,10 +10,19 @@ from app.security import input_guard, output_guard, audit
 
 app = FastAPI(title="Teacher Agent API")
 
+from fastapi.middleware.cors import CORSMiddleware
+
+# Lets the LMS page work even if its HTML file is opened directly (origin "null") or from another local port.
+# "null" (sandboxed iframes / file://) is deliberately excluded so a foreign page cannot call the security toggle.
+app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
+                   allow_methods=["*"], allow_headers=["*"])
+
 # Simple per-instance rate limit to protect the LLM key on a public deployment (0 = off).
 import os, time, collections
 _RATE = int(os.getenv("RATE_LIMIT_PER_MIN", "30" if config.ON_VERCEL else "0"))
 _hits = collections.deque()
+_probe = collections.defaultdict(collections.deque)   # per-client-IP timestamps for the lookup limiter
+_PROBE_MAX, _PROBE_WINDOW = 40, 10        # at most 40 account lookups per 10 s per IP
 
 
 def _rate_limit(cost: int = 1):
@@ -49,7 +58,9 @@ def health():
 
 @app.get("/api/audit")
 def get_audit(limit: int = 100):
-    return audit.read_events(limit)
+    # Teacher-Agent events only; LMS/Hub events (tagged with "app") are private to those apps' admin endpoints.
+    evs = [e for e in audit.read_events(1000) if not e.get("app")]
+    return evs[-max(1, min(limit, 500)):]
 
 
 def _process(req: ChatRequest, secure: bool, guard_on: bool) -> dict:
@@ -83,6 +94,40 @@ def _process(req: ChatRequest, secure: bool, guard_on: bool) -> dict:
 def teacher_agent_endpoint(req: ChatRequest):
     _rate_limit()
     return _process(req, config.security_enabled(), config.input_guard_enabled())
+
+
+# ---------------------------------------------------------------- LMS prototype (isolated in <repo>/LMS)
+import sys
+from fastapi import Depends
+
+sys.path.insert(0, str(config.ROOT.parent))
+
+
+def _lms_rate_limit(request: Request):
+    path = request.url.path
+    if path in ("/api/lms/ext/agent/chat", "/api/hub/ext/agent/chat"):
+        _rate_limit()
+    if path.endswith(("/me", "/accounts")):          # throttle account enumeration / existence probing
+        ip = request.client.host if request.client else "?"
+        dq, now = _probe[ip], time.time()
+        while dq and now - dq[0] > _PROBE_WINDOW:
+            dq.popleft()
+        if len(dq) >= _PROBE_MAX:
+            raise HTTPException(status_code=429, detail="Too many account lookups; slow down.")
+        dq.append(now)
+
+
+try:
+    from LMS.backend.router import router as lms_router
+    app.include_router(lms_router, dependencies=[Depends(_lms_rate_limit)])
+except Exception as _e:  # noqa: BLE001  (the Teacher Agent API must keep working even if LMS is absent)
+    print("LMS prototype not mounted:", _e)
+
+try:
+    from CollabHub.backend.router import router as hub_router
+    app.include_router(hub_router, dependencies=[Depends(_lms_rate_limit)])
+except Exception as _e:  # noqa: BLE001
+    print("Collab Hub not mounted:", _e)
 
 
 # ---------------------------------------------------------------- demo UI helpers
@@ -129,7 +174,8 @@ def security_toggle(req: ToggleRequest, request: Request):
 
 @app.get("/api/security/audit")
 def security_audit(limit: int = 50):
-    return list(reversed(audit.read_events(max(1, min(limit, 200)))))
+    evs = [e for e in audit.read_events(1000) if not e.get("app")]
+    return list(reversed(evs))[: max(1, min(limit, 200))]
 
 
 @app.get("/api/attacks/presets")

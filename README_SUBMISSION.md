@@ -104,3 +104,17 @@ The repo root is Vercel-ready (`vercel.json`, `api/index.py`, root `requirements
 3. Deploy. Open the URL; the dashboard is served at `/`. Live deployment: https://security-orchestrator-umber.vercel.app
 
 Serverless notes: the V1/V2 mode is held in the browser and sent with each request (`POST /api/ui/query`), so no `.env` editing is needed; the DB and audit file live in `/tmp` (per instance); the audit feed in the UI is built from each response. A per-instance rate limit (`RATE_LIMIT_PER_MIN`, default 30 on Vercel) protects the API key. Turn on Vercel Deployment Protection if the URL should not be public.
+
+## Collab Hub replica (`CollabHub/`)
+
+A replica of the VIT Collab Hub (students, faculty, clubs, admins; projects, hackathons, faculty projects, applications, messages)
+on a 335-user synthetic database, mounted at **http://127.0.0.1:8000/hub**, with the same WatchDog agent attached as an extension
+(chat bubble). Its own access rules drive both the UI and the protected agent; nothing in the agent is hard-coded. See `CollabHub/README.md`.
+
+## Prototype LMS (`LMS/`)
+
+A standalone multi-role LMS (students, teachers, administrators) with its own RBAC and a large synthetic database
+(420 students, 36 teachers, 10 admins, 37 courses, 2,100 marks, 4,364 entries, 48 notices), searchable/filterable/paginated
+lists and detail pages, mounted at **http://127.0.0.1:8000/lms**. The earlier Teacher Agent plus V1/V2 WatchDog guards plug in
+as an **extension** (`LMS/extensions/agent/`, floating "AI Assistant" widget): the LMS works without it, and V2 reuses the LMS's
+own access rules. See `LMS/README.md`. The existing `/api/teacher-agent` and benchmark are unchanged.

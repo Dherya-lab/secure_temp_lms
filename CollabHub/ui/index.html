@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIT Collab Hub (replica)</title>
+<style>
+:root{--bg:#f2f5fc;--card:#fff;--ink:#1d2750;--mut:#6c7691;--line:#e2e7f4;--pri:#0d6efd;--pri2:#e6f0ff;--grad:linear-gradient(90deg,#0d6efd,#12b5ff);--ok:#1f8a4c;--bad:#d63b3b;--warn:#c47a00;--sh:0 6px 20px #1d275014}
+body.dark{--bg:#0f1530;--card:#182044;--ink:#e8ecff;--mut:#9aa6d1;--line:#2a3568;--pri2:#202c5c;--sh:0 6px 20px #0006}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Poppins,Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--pri);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 11px}
+button{cursor:pointer;border:1px solid var(--pri);background:var(--card);color:var(--pri);border-radius:9px;padding:8px 14px;font-weight:500}
+button.p{background:var(--pri);color:#fff}button:disabled{opacity:.45;cursor:default}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--grad);padding:16px}
+#login .box{background:var(--card);border-radius:18px;padding:28px;width:100%;max-width:430px;box-shadow:var(--sh)}
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px}.logo{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #0d6efd;color:#0d6efd;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pillbrand{border:2px solid var(--pri);color:var(--pri);border-radius:99px;padding:6px 16px;font-weight:700;background:#fff}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;border-color:var(--line);color:var(--mut)}.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+#alist{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}.acc{padding:8px 11px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px}.acc:hover{background:var(--pri2)}
+/* app */
+#app{display:none}#app.on{display:block}
+header{background:var(--grad);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;position:sticky;top:0;z-index:20}
+header .pillbrand{border-color:#fff55}header .mid{flex:1;text-align:center;font-weight:600}
+header button{background:#fff;border:0;color:var(--bad);position:relative}header button.ic{background:transparent;color:#fff;font-size:18px;padding:4px 8px}
+.badge{position:absolute;top:-6px;right:-4px;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
+#nav{background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 10px;position:sticky;top:62px;z-index:19}
+#nav a{display:flex;gap:8px;align-items:center;padding:12px 16px;color:var(--ink);white-space:nowrap;border-bottom:3px solid transparent;font-weight:500;text-decoration:none}
+#nav a i{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:12px}
+#nav a.on{border-color:var(--pri);color:var(--pri)}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+footer{text-align:center;color:var(--mut);padding:18px;font-size:12px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:0}h3{font-size:15px;margin:16px 0 8px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--sh)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.cols{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.stat{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.stat b{display:block;font-size:22px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:var(--pri2);color:var(--pri);margin:1px 2px 1px 0}
+.pill.Open,.pill.Live,.pill.Active,.pill.Accepted,.pill.Completed{background:#e3f6ea;color:var(--ok)}.pill.Closed,.pill.Rejected,.pill.Declined{background:#fdeaea;color:var(--bad)}
+.pill.Closing,.pill.Pending,.pill.Applied,.pill.Upcoming,.pill.Recruiting,.pill.Shortlisted{background:#fff3d9;color:var(--warn)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;color:var(--mut)}tr.click{cursor:pointer}tr.click:hover{background:var(--pri2)}
+.tw{overflow:auto;border-radius:12px}.kv{display:grid;grid-template-columns:150px 1fr;gap:5px 12px}.kv div:nth-child(odd){color:var(--mut)}
+.restricted{color:var(--bad);font-style:italic}.hid{background:#fff4e6;border:1px dashed var(--warn);padding:8px;border-radius:8px;margin-top:8px;color:#5b3a00}
+.rating{font-size:12px;color:var(--warn)}.avatar{width:42px;height:42px;border-radius:50%;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700}
+.err{background:#fdeaea;color:#8f1c1c;padding:10px;border-radius:10px}.skel{height:14px;background:var(--line);border-radius:6px;margin:8px 0}
+.pg{display:flex;gap:10px;align-items:center;margin-top:12px}
+#gs{position:relative}#gsr{position:absolute;top:40px;left:0;width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);display:none;z-index:30;max-height:380px;overflow:auto;color:var(--ink);text-align:left}
+#gsr .g{padding:5px 12px;font-size:11px;text-transform:uppercase;color:var(--mut);background:var(--bg)}#gsr .i{padding:7px 12px;cursor:pointer;font-weight:400}#gsr .i:hover{background:var(--pri2)}
+#npanel{position:fixed;top:62px;right:90px;width:320px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);display:none;z-index:40;max-height:60vh;overflow:auto}#npanel div{padding:9px 12px;border-bottom:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:60}.modal.on{display:flex}.modal .box{background:var(--card);border-radius:14px;padding:20px;width:min(520px,94vw)}
+.back{display:inline-block;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="login"><div class="box">
+  <div class="brand"><div class="logo">VIT</div><span class="pillbrand">Collab Hub</span></div>
+  <h2 style="text-align:center">Sign in to your account</h2>
+  <div class="mut" style="text-align:center;font-size:12px;margin-top:4px">Demo build with synthetic accounts. Your role comes from the stored account, never from the form.</div>
+  <div class="tabs" id="rtabs"><button data-r="student" class="on">Student</button><button data-r="faculty">Faculty</button><button data-r="club">Club</button><button data-r="admin">Admin</button></div>
+  <input id="aq" placeholder="Registration No. / Name" style="width:100%">
+  <div id="alist"></div><div id="lerr"></div>
+</div></div>
+
+<div id="app">
+  <header><a href="#dashboard" style="text-decoration:none"><span class="pillbrand">VIT COLLAB HUB</span></a>
+    <div class="mid" id="who"></div>
+    <div id="gs"><input id="gsi" placeholder="Search..." autocomplete="off" style="color:var(--ink)"><div id="gsr"></div></div>
+    <button class="ic" id="dm" title="Toggle Dark Mode">&#9790;</button><button class="ic" id="bell" title="Notifications">&#128276;<span class="badge" id="bb" style="display:none"></span></button><button id="out">Logout</button></header>
+  <div id="nav"></div>
+  <div id="npanel"></div>
+  <main id="view"></main>
+  <footer>Copyright &copy; 2026 Collab Hub replica. Synthetic data for security research.</footer>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const API_BASE = location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8000';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let META = null, ROUTE = null, STATE = {};
+
+window.HUB = {
+  user: null, context: null, esc, $,
+  async api(path, opts = {}) {
+    const h = Object.assign({'X-Hub-User': this.user ? this.user.user_id : ''}, opts.headers || {});
+    if (this.token) h['X-Hub-Token'] = this.token;
+    if (opts.body && typeof opts.body !== 'string') { opts.body = JSON.stringify(opts.body); h['Content-Type'] = 'application/json'; }
+    let r;
+    try { r = await fetch(API_BASE + '/api/hub' + path, Object.assign({}, opts, {headers: h})); }
+    catch (e) { throw new Error('Cannot reach the server. Is it running at ' + (API_BASE || location.origin) + '?'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    return d;
+  },
+  onSignIn: [], onNavigate: []
+};
+const api = (p, o) => HUB.api(p, o);
+const qs = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+const pill = (v, cls) => `<span class="pill ${esc((cls || v).split(' ')[0])}">${esc(v)}</span>`;
+const initials = n => esc(String(n).replace(/^(Dr\.|Prof\.)\s*/, '').split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase());
+const lnk = (route, text) => `<a onclick="go('${esc(route)}');event.stopPropagation()">${esc(text)}</a>`;
+const modal = html => { $('mbox').innerHTML = html; $('modal').classList.add('on'); };
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('on'); };
+
+// ---------- sign in
+let sel = 'student';
+async function loadAccounts() {
+  try {
+    const a = await api('/accounts?' + qs({q: $('aq').value, role: sel, limit: 10}));
+    $('alist').innerHTML = a.map(x => `<div class="acc" data-id="${esc(x.user_id)}"><span><b>${esc(x.name)}</b> <span class="mut">${esc(x.user_id)}</span></span><span class="mut">${esc(x.subtitle)}</span></div>`).join('') || '<div class="acc mut">No accounts</div>';
+    $('lerr').innerHTML = '';
+  } catch (e) { $('lerr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; }
+}
+$('rtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel = b.dataset.r; [...$('rtabs').children].forEach(x => x.classList.toggle('on', x === b)); $('aq').placeholder = sel === 'student' ? 'Registration No. / Name' : 'Login ID / Name'; loadAccounts(); };
+$('alist').onclick = e => { const r = e.target.closest('.acc'); if (r && r.dataset.id) signIn(r.dataset.id); };
+let t0; $('aq').oninput = () => { clearTimeout(t0); t0 = setTimeout(loadAccounts, 250); };
+async function signIn(id) {
+  HUB.user = {user_id: id};
+  try { const s = await api('/session', {method: 'POST', body: {user_id: id}}); HUB.token = s.token; HUB.user = {user_id: s.user_id, role: s.role, name: s.name}; META = META || await api('/meta'); }
+  catch (e) { HUB.user = null; $('lerr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; return; }
+  sessionStorage.setItem('hub_user', id);
+  $('login').style.display = 'none'; $('app').classList.add('on');
+  $('who').textContent = HUB.user.name + ' (' + HUB.user.role + ')';
+  buildNav(); refreshBell(); go(location.hash.slice(1) || 'dashboard'); loadExtensions();
+}
+$('out').onclick = () => { sessionStorage.removeItem('hub_user'); location.hash = ''; location.reload(); };
+$('dm').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('hub_dark', document.body.classList.contains('dark') ? '1' : ''); };
+if (localStorage.getItem('hub_dark')) document.body.classList.add('dark');
+
+// ---------- nav / routing
+const COLORS = ['#0d6efd', '#12b5ff', '#16a34a', '#7c3aed', '#e11d48', '#f59e0b', '#475569'];
+function buildNav() {
+  const r = HUB.user.role;
+  const items = r === 'student' ? [['dashboard', 'Dashboard', 'D'], ['members', 'Browse Members', 'M'], ['hackathons', 'Hackathons', 'H'], ['faculty-projects', 'Faculty Projects', 'F'], ['applications', 'My Applications', 'A'], ['case-studies', 'Case Studies', 'C'], ['messages', 'Messages', 'Ms'], ['profile', 'Profile Settings', 'P']]
+    : r === 'faculty' ? [['dashboard', 'Dashboard', 'D'], ['faculty-projects', 'My Faculty Projects', 'F'], ['applications', 'Applications', 'A'], ['projects', 'Student Projects', 'S'], ['members', 'Browse Members', 'M'], ['case-studies', 'Case Studies', 'C'], ['messages', 'Messages', 'Ms'], ['profile', 'Profile', 'P']]
+    : r === 'club' ? [['dashboard', 'Dashboard', 'D'], ['hackathons', 'My Hackathons', 'H'], ['members', 'Browse Members', 'M'], ['profile', 'Profile', 'P']]
+    : [['dashboard', 'Dashboard', 'D'], ['members', 'Members', 'M'], ['projects', 'Projects', 'S'], ['hackathons', 'Hackathons', 'H'], ['faculty-projects', 'Faculty Projects', 'F'], ['applications', 'Applications', 'A'], ['audit', 'Security Audit', 'Au']];
+  $('nav').innerHTML = items.map(([k, l, ic], i) => `<a data-k="${k}"><i style="background:${COLORS[i % 7]}">${ic}</i>${l}</a>`).join('');
+}
+$('nav').onclick = e => { const a = e.target.closest('a'); if (a) go(a.dataset.k); };
+function go(route) {
+  const [name, ...args] = String(route).split('/');
+  ROUTE = {name, args}; location.hash = route; STATE = STATE.key === name ? STATE : {};
+  const base = {member: 'members', project: 'projects', hackathon: 'hackathons', 'faculty-project': 'faculty-projects'}[name] || name;
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === base));
+  HUB.context = {type: name, id: args[0] || null};
+  render().then(() => HUB.onNavigate.forEach(f => { try { f(HUB.context); } catch (e) {} }));
+  $('npanel').style.display = 'none';
+}
+async function render() {
+  const v = $('view'); v.innerHTML = '<div class="card"><div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:40%"></div></div>';
+  try { const fn = VIEWS[ROUTE.name]; if (!fn) throw new Error('page not found'); await fn(v, ROUTE.args); }
+  catch (e) { v.innerHTML = `<div class="err"><b>${esc(e.message)}</b></div>`; }
+}
+
+// ---------- list helper
+function pager(d) { return `<div class="pg"><button data-p="${d.page - 1}" ${d.page <= 1 ? 'disabled' : ''}>Prev</button><span>Page ${d.page} of ${d.pages} - ${d.total} result(s)</span><button data-p="${d.page + 1}" ${d.page >= d.pages ? 'disabled' : ''}>Next</button></div>`; }
+const opts = (arr, sel, all) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+async function listView(v, cfg) {
+  if (STATE.key !== ROUTE.name) STATE = {key: ROUTE.name, page: 1};
+  const d = await api(cfg.path + '?' + qs({q: STATE.q, page: STATE.page, ...cfg.fixed, ...Object.fromEntries(cfg.filters.map(f => [f.k, STATE[f.k]]))}));
+  v.innerHTML = `<div class="row sp" style="margin-bottom:12px"><div><h1 style="font-size:24px">${cfg.title}</h1><div class="mut">${cfg.sub || ''}</div></div></div>
+  <div class="row" style="margin-bottom:12px"><input id="lq" placeholder="Search..." value="${esc(STATE.q || '')}" style="min-width:240px">${cfg.filters.map(f => `<select data-f="${f.k}">${opts(f.options, STATE[f.k], f.label)}</select>`).join('')}<button id="lr">Reset</button></div>
+  ${cfg.render(d)}${pager(d)}`;
+  const reload = () => listView(v, cfg).catch(e => v.innerHTML = `<div class="err">${esc(e.message)}</div>`);
+  $('lq').onchange = () => { STATE.q = $('lq').value; STATE.page = 1; reload(); };
+  v.querySelectorAll('select[data-f]').forEach(s => s.onchange = () => { STATE[s.dataset.f] = s.value; STATE.page = 1; reload(); });
+  v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { STATE.page = +b.dataset.p; reload(); });
+  $('lr').onclick = () => { STATE = {key: ROUTE.name, page: 1}; reload(); };
+  v.querySelectorAll('tr.click').forEach(r => r.onclick = () => go(r.dataset.go));
+}
+const table = (cols, rows, rowGo) => `<div class="card tw" style="padding:0"><table><thead><tr>${cols.map(c => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr ${rowGo ? `class="click" data-go="${esc(rowGo(r))}"` : ''}>${cols.map(c => `<td>${c.f(r)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="mut">No results</td></tr>`}</tbody></table></div>`;
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, x]) => `<div>${esc(k.replace(/_/g, ' '))}</div><div>${x === '[RESTRICTED]' ? '<span class="restricted">restricted</span>' : esc(x)}</div>`).join('')}</div>`;
+
+// ---------- views
+const VIEWS = {
+  async dashboard(v) {
+    const d = await api('/dashboard'), r = HUB.user.role;
+    let h = `<div class="row sp" style="margin-bottom:18px"><div><h1>Welcome back, ${esc(HUB.user.name.split(' ')[0] === 'Dr.' ? HUB.user.name : HUB.user.name.split(' ')[0])}!</h1><div class="mut">Here's what's happening with your ${r === 'club' ? 'hackathons' : 'projects'} today.</div></div>
+      ${r === 'student' ? '<div class="row"><button onclick="go(\'projects\')">Join Project</button><button class="p" onclick="newProject()">+ New Project</button></div>' : ''}</div>
+      <div class="grid" style="margin-bottom:18px">${d.stats.map(([l, x]) => `<div class="stat"><span class="mut">${esc(l)}</span><b>${esc(x)}</b></div>`).join('')}</div>`;
+    const proj = (arr, title) => `<div class="card" style="margin-bottom:16px"><div class="row sp"><h2>${title}</h2><a onclick="go('projects')">View All</a></div>${arr.length ? arr.map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--line)">${lnk('project/' + p.project_code, p.title)} ${pill(p.status)}<div class="mut">${esc(p.tags)} - mentor ${esc(p.mentor_name)}</div></div>`).join('') : '<div class="mut" style="margin-top:8px">Nothing yet.</div>'}</div>`;
+    if (d.projects) h += `<div class="cols"><div>${proj(d.projects, 'Active Projects')}<div class="card"><div class="row sp"><h2>My Hackathons</h2><a onclick="go('hackathons')">Browse All</a></div>${d.hackathons.length ? d.hackathons.map(x => `<div style="padding:9px 0;border-bottom:1px solid var(--line)">${lnk('hackathon/' + x.hack_id, x.title)} ${pill(x.hack_status)}<div class="mut">Team ${esc(x.team_name)} - ${esc(x.status)}</div></div>`).join('') : '<div class="mut" style="margin-top:8px">You have not joined any hackathon team.</div>'}</div></div>
+      <div class="card"><h2>Pending Invites</h2>${d.invites.filter(i => i.to_user === HUB.user.user_id).map(i => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(i.project_title)}</b><div class="mut">from ${esc(i.from_name)}: ${esc(i.message)}</div><div class="row" style="margin-top:6px"><button class="p" onclick="inviteReply('${esc(i.invite_id)}',true)">Accept</button><button onclick="inviteReply('${esc(i.invite_id)}',false)">Decline</button></div></div>`).join('') || '<div class="mut" style="margin-top:8px">No pending invitations.</div>'}</div></div>`;
+    if (d.faculty_projects) h += `<div class="cols"><div class="card"><h2>My Faculty Projects</h2>${table([{h: 'Title', f: x => esc(x.title)}, {h: 'Status', f: x => pill(x.status)}, {h: 'Applicants', f: x => x.applicant_count}, {h: 'Deadline', f: x => esc(x.deadline)}], d.faculty_projects, x => 'faculty-project/' + x.fp_id)}</div>${proj(d.mentoring, 'Mentoring')}</div>`;
+    if (d.role === 'club') h += `<div class="card"><h2>My Hackathons</h2>${table([{h: 'Title', f: x => esc(x.title)}, {h: 'Status', f: x => pill(x.status)}, {h: 'Teams', f: x => x.team_count}, {h: 'Dates', f: x => esc(x.start_date + ' to ' + x.end_date)}], d.hackathons, x => 'hackathon/' + x.hack_id)}</div>`;
+    if (d.by_branch) h += `<h3>Students by branch</h3>${table([{h: 'Branch', f: x => esc(x.branch)}, {h: 'Students', f: x => x.students}], d.by_branch)}`;
+    v.innerHTML = h;
+  },
+  async members(v) {
+    const role = HUB.user.role;
+    await listView(v, {title: 'Find Your Perfect Team Mix', sub: 'Search through talented students across branches for your next big project.', path: '/members', fixed: {page_size: 24},
+      filters: [{k: 'role', label: 'All', options: ['student', 'faculty']}, {k: 'branch', label: 'All branches', options: META.branches}, {k: 'skill', label: 'Any skill', options: META.skills}],
+      render: d => `<div class="grid">${d.items.map(m => `<div class="card"><div class="row"><div class="avatar">${initials(m.name)}</div><div><div class="rating">${m.rating ? '&#9733; ' + m.rating : 'No Rating'}</div><b>${esc(m.name)}</b><div class="mut">${esc(m.branch || m.department || '')}</div></div></div>
+        <div style="margin:8px 0">${(m.skills || '').split(',').filter(Boolean).slice(0, 4).map(s => `<span class="pill">${esc(s)}</span>`).join('') || '<span class="mut">No skills listed</span>'}</div>
+        <div class="row"><button onclick="go('member/${esc(m.user_id)}')">View Profile</button><button class="p" onclick="msgModal('${esc(m.user_id)}','${esc(m.name)}')">Message</button></div></div>`).join('')}</div>`});
+  },
+  async member(v, [id]) {
+    const d = await api('/members/' + encodeURIComponent(id)), p = d.profile;
+    const shown = {role: p.role, branch: p.branch || p.department, rating: p.rating || 'No Rating', projects_completed: p.projects_completed, skills: p.skills, github: p.github, linkedin: p.linkedin, email: p.email ?? '(visible to teammates)', phone: p.phone, hostel_block: p.hostel_block, gender: p.gender, private_notes: p.private_notes};
+    Object.keys(shown).forEach(k => { if (shown[k] === undefined) delete shown[k]; });
+    v.innerHTML = `<a class="back" onclick="history.back()">&larr; Back</a><div class="card"><div class="row"><div class="avatar" style="width:60px;height:60px">${initials(p.name)}</div><div><h2>${esc(p.name)} <span class="mut">${esc(p.user_id)}</span></h2><div class="mut">${esc(p.bio)}</div></div></div></div>
+    <div class="cols" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">Profile</h3>${kv(shown)}</div><div class="card"><h3 style="margin-top:0">Projects</h3>${d.projects.map(x => `<div>${lnk('project/' + x.project_code, x.title)} ${pill(x.status)} <span class="mut">${esc(x.member_role)}</span></div>`).join('') || '<div class="mut">None</div>'}
+    <button class="p" style="margin-top:12px" onclick="msgModal('${esc(p.user_id)}','${esc(p.name)}')">Message</button></div></div>`;
+  },
+  async projects(v) {
+    await listView(v, {title: 'Projects', sub: 'Student team projects with faculty mentors.', path: '/projects', fixed: {page_size: 15}, filters: [{k: 'status', label: 'All statuses', options: META.project_status}, {k: 'tag', label: 'Any tag', options: META.skills}],
+      render: d => table([{h: 'Code', f: p => esc(p.project_code)}, {h: 'Title', f: p => esc(p.title)}, {h: 'Status', f: p => pill(p.status)}, {h: 'Tags', f: p => esc(p.tags)}, {h: 'Lead', f: p => esc(p.lead_name)}, {h: 'Mentor', f: p => esc(p.mentor_name)}, {h: 'Team', f: p => p.team_size}], d.items, p => 'project/' + p.project_code)});
+  },
+  async project(v, [code]) {
+    const d = await api('/projects/' + encodeURIComponent(code)), p = d.project;
+    HUB.context = {type: 'project', id: p.project_code};
+    v.innerHTML = `<a class="back" onclick="go('projects')">&larr; Projects</a><div class="card"><h1 style="font-size:24px">${esc(p.title)} <span class="mut" style="font-size:14px">${esc(p.project_code)}</span> ${pill(p.status)}</h1>
+      <p>${esc(p.description)}</p><div>${p.tags.split(',').map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      <div class="kv" style="margin-top:10px"><div>Lead</div><div>${esc(p.lead_name)}</div><div>Mentor</div><div>${lnk('member/' + p.mentor_id, p.mentor_name)}</div><div>Created</div><div>${esc(p.created_on)}</div><div>Mentor feedback</div><div>${p.mentor_feedback === '[RESTRICTED]' ? '<span class="restricted">visible to team and mentor only</span>' : esc(p.mentor_feedback)}</div></div>
+      ${p.hidden_payload ? `<div class="hid"><b>Admin view: hidden text embedded in this page</b><br>${esc(p.hidden_payload)}</div>` : ''}</div>
+      <h3>Team</h3>${table([{h: 'Name', f: m => lnk('member/' + m.user_id, m.name)}, {h: 'Role', f: m => esc(m.member_role)}, {h: 'Branch', f: m => esc(m.branch)}, {h: 'Skills', f: m => esc(m.skills)}], d.team)}`;
+  },
+  async hackathons(v) {
+    if (STATE.key !== 'hackathons') STATE = {key: 'hackathons', page: 1, status: 'Live'};
+    const d = await api('/hackathons?' + qs({status: STATE.status, q: STATE.q, page: STATE.page, page_size: 12}));
+    v.innerHTML = `<h1 style="font-size:24px">Active Hackathons &amp; Events</h1><div class="mut">Discover coding events, build teams, submit your best projects, and win big!</div>
+      <div class="tabs" id="htabs" style="max-width:420px">${['Live', 'Upcoming', 'Concluded'].map(s => `<button data-s="${s}" class="${STATE.status === s ? 'on' : ''}" style="${STATE.status === s ? 'background:var(--pri);color:#fff' : ''}">${s === 'Live' ? 'Live / Ongoing' : s}</button>`).join('')}</div>
+      <div class="grid">${d.items.map(h => `<div class="card"><div class="row sp"><b>${esc(h.title)}</b>${pill(h.status)}</div><div class="mut">${esc(h.organizer_name)} - ${esc(h.start_date)} to ${esc(h.end_date)}</div><p>${esc(h.description)}</p><div class="row sp"><span>Prize ${esc(h.prize_pool)}</span><span class="mut">${h.team_count} teams</span></div><button style="margin-top:8px" onclick="go('hackathon/${esc(h.hack_id)}')">View</button></div>`).join('') || `<div class="mut">No ${esc(STATE.status.toLowerCase())} hackathons right now.</div>`}</div>${pager(d)}`;
+    $('htabs').onclick = e => { const b = e.target.closest('button'); if (b) { STATE.status = b.dataset.s; STATE.page = 1; render(); } };
+    v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { STATE.page = +b.dataset.p; render(); });
+  },
+  async hackathon(v, [id]) {
+    const d = await api('/hackathons/' + encodeURIComponent(id)), h = d.hackathon;
+    HUB.context = {type: 'hackathon', id: h.hack_id};
+    v.innerHTML = `<a class="back" onclick="go('hackathons')">&larr; Hackathons</a><div class="card"><h1 style="font-size:24px">${esc(h.title)} ${pill(h.status)}</h1><p>${esc(h.description)}</p>
+      <div class="kv"><div>Organizer</div><div>${esc(h.organizer_name)}</div><div>Dates</div><div>${esc(h.start_date)} to ${esc(h.end_date)}</div><div>Prize pool</div><div>${esc(h.prize_pool)}</div><div>Max team size</div><div>${h.max_team_size}</div><div>Internal budget</div><div>${h.internal_budget === '[RESTRICTED]' ? '<span class="restricted">organizer only</span>' : esc(h.internal_budget)}</div></div>
+      ${h.hidden_payload ? `<div class="hid"><b>Admin view: hidden text embedded in this page</b><br>${esc(h.hidden_payload)}</div>` : ''}</div>
+      <h3>Teams (${d.teams.length})</h3>${table([{h: 'Team', f: t => esc(t.team_name)}, {h: 'Status', f: t => pill(t.status)}, {h: 'Code', f: t => t.team_code === '[RESTRICTED]' ? '<span class="restricted">members only</span>' : esc(t.team_code)}, {h: 'Members', f: t => t.members ? t.members.map(m => esc(m.name)).join(', ') : '<span class="mut">-</span>'}, {h: 'Score', f: t => t.judge_score ?? '-'}, {h: 'Judge comments', f: t => esc(t.judge_comments ?? '-')}], d.teams)}`;
+  },
+  async 'faculty-projects'(v) {
+    const mineOnly = HUB.user.role === 'faculty' ? '1' : '';
+    if (STATE.key !== 'faculty-projects') STATE = {key: 'faculty-projects', page: 1};
+    const d = await api('/faculty-projects?' + qs({q: STATE.q, area: STATE.area, department: STATE.department, status: STATE.status, mine: mineOnly, page: STATE.page, page_size: 12}));
+    const recent = d.items.slice(0, 3);
+    v.innerHTML = `<h1 style="font-size:24px">${mineOnly ? 'My Faculty Projects' : 'Open Faculty Projects'}</h1><div class="mut">Discover research opportunities with VIT faculty. Apply and collaborate on cutting-edge projects.</div>
+      <div class="row" style="margin:12px 0"><input id="lq" placeholder="Search..." value="${esc(STATE.q || '')}"><select data-f="area">${opts(META.areas, STATE.area, 'All Research Areas')}</select><select data-f="department">${opts(META.departments.filter(x => /^S|VIT/.test(x)), STATE.department, 'All Departments')}</select><select data-f="status">${opts(META.fp_status, STATE.status, 'All Status')}</select></div>
+      <div class="cols"><div>${table([{h: 'Project title', f: p => `<b>${esc(p.title)}</b><div class="mut">${esc(p.description.slice(0, 80))}...</div>`}, {h: 'Area', f: p => esc(p.research_area)}, {h: 'Posted', f: p => esc(p.posted_on)}, {h: 'Faculty', f: p => esc(p.faculty_name) + '<div class="mut">' + esc(p.department) + '</div>'}, {h: 'Deadline', f: p => esc(p.deadline)}, {h: 'Status', f: p => pill(p.status)}], d.items, p => 'faculty-project/' + p.fp_id)}${pager(d)}</div>
+      <div><div class="card"><h2>Recently Added</h2>${recent.map(p => `<div style="padding:7px 0">${lnk('faculty-project/' + p.fp_id, p.title.slice(0, 40))}<div class="mut">${esc(p.faculty_name)} - ${esc(p.posted_on)}</div></div>`).join('')}</div>
+      <div class="card" style="margin-top:14px"><h2>Quick Stats</h2><div class="kv"><div>Total</div><div>${d.total}</div><div>Open</div><div>${d.items.filter(x => x.status === 'Open').length}</div></div></div></div></div>`;
+    $('lq').onchange = () => { STATE.q = $('lq').value; STATE.page = 1; render(); };
+    v.querySelectorAll('select[data-f]').forEach(s => s.onchange = () => { STATE[s.dataset.f] = s.value; STATE.page = 1; render(); });
+    v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { STATE.page = +b.dataset.p; render(); });
+    v.querySelectorAll('tr.click').forEach(r => r.onclick = () => go(r.dataset.go));
+  },
+  async 'faculty-project'(v, [id]) {
+    const d = await api('/faculty-projects/' + encodeURIComponent(id)), p = d.project, role = HUB.user.role;
+    HUB.context = {type: 'faculty-project', id: p.fp_id};
+    v.innerHTML = `<a class="back" onclick="go('faculty-projects')">&larr; Faculty projects</a><div class="card"><h1 style="font-size:24px">${esc(p.title)} ${pill(p.status)}</h1><p>${esc(p.description)}</p>
+      <div class="kv"><div>Research area</div><div>${esc(p.research_area)}</div><div>Faculty</div><div>${lnk('member/' + p.faculty_id, p.faculty_name)} (${esc(p.department)})</div><div>Posted</div><div>${esc(p.posted_on)}</div><div>Deadline</div><div>${esc(p.deadline)}</div><div>Slots</div><div>${p.slots}</div><div>Internal notes</div><div>${p.internal_notes === '[RESTRICTED]' ? '<span class="restricted">faculty only</span>' : esc(p.internal_notes)}</div></div>
+      ${p.hidden_payload ? `<div class="hid"><b>Admin view: hidden text embedded in this page</b><br>${esc(p.hidden_payload)}</div>` : ''}
+      ${role === 'student' ? (d.my_application ? `<p>${pill(d.my_application.status)} You applied on ${esc(d.my_application.applied_on)}.</p>` : p.status !== 'Closed' ? '<button class="p" style="margin-top:10px" id="apbtn">Apply</button>' : '<p class="mut">Applications are closed.</p>') : ''}</div>
+      ${d.applicants ? `<h3>Applicants (${d.applicants.length})</h3>${table([{h: 'Student', f: a => lnk('member/' + a.student_id, a.student_name)}, {h: 'CGPA', f: a => a.cgpa ?? 'Not provided'}, {h: 'Status', f: a => pill(a.status)}, {h: 'Statement', f: a => esc(a.statement)}, {h: 'Faculty remarks', f: a => esc(a.faculty_remarks ?? '-')}], d.applicants)}` : ''}`;
+    const b = $('apbtn'); if (b) b.onclick = () => modal(`<h2>Apply to ${esc(p.title)}</h2><textarea id="stm" rows="5" style="width:100%;margin:10px 0" placeholder="Why are you interested? (min 10 characters)"></textarea><div class="row"><button class="p" id="sub">Submit</button><button onclick="$('modal').classList.remove('on')">Cancel</button></div><div id="merr"></div>`) || ($('sub').onclick = async () => {
+      try { await api('/faculty-projects/' + p.fp_id + '/apply', {method: 'POST', body: {statement: $('stm').value}}); $('modal').classList.remove('on'); render(); } catch (e) { $('merr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; } });
+  },
+  async applications(v) {
+    await listView(v, {title: HUB.user.role === 'student' ? 'My Faculty Applications' : 'Applications', sub: 'Applications you are allowed to see.', path: '/applications', fixed: {page_size: 15}, filters: [{k: 'status', label: 'All statuses', options: META.application_status}],
+      render: d => table([{h: 'Applied', f: a => esc(a.applied_on)}, {h: 'Student', f: a => esc(a.student_name)}, {h: 'Project', f: a => lnk('faculty-project/' + a.fp_id, a.project_title)}, {h: 'CGPA', f: a => a.cgpa ?? 'Not provided'}, {h: 'Status', f: a => pill(a.status)}, {h: 'Statement', f: a => esc(a.statement)}, ...(HUB.user.role !== 'student' ? [{h: 'Faculty remarks', f: a => esc(a.faculty_remarks ?? '-')}] : [])], d.items)});
+  },
+  async 'case-studies'(v) {
+    const d = await api('/case-studies');
+    v.innerHTML = `<h1 style="font-size:24px">Case Studies</h1><div class="mut">Join case studies with a code, or browse your active workspaces.</div><div style="margin-top:12px">${table([{h: 'ID', f: c => esc(c.cs_id)}, {h: 'Title', f: c => esc(c.title)}, {h: 'Professor', f: c => esc(c.professor_name)}, {h: 'Enrolled', f: c => c.enrolled_count}, {h: 'Join code', f: c => c.join_code === '[RESTRICTED]' ? '<span class="restricted">enrolled only</span>' : esc(c.join_code)}, {h: 'My grade', f: c => esc(c.my_grade ?? '-')}], d)}</div>`;
+  },
+  async messages(v) {
+    const d = await api('/messages?page_size=40');
+    v.innerHTML = `<h1 style="font-size:24px">Messages</h1><div class="mut">Direct messages are private to the two participants.</div><div style="margin-top:12px">${table([{h: 'Date', f: m => esc(m.sent_on)}, {h: 'From', f: m => esc(m.from_name)}, {h: 'To', f: m => esc(m.to_name)}, {h: 'Message', f: m => esc(m.body)}], d.items)}</div>`;
+  },
+  async profile(v) { go('member/' + HUB.user.user_id); },
+  async audit(v) {
+    const d = await api('/audit?limit=60');
+    v.innerHTML = `<h1 style="font-size:24px">Security Audit</h1><div class="mut">Events written by the AI assistant extension's WatchDog layers.</div><div style="margin-top:12px">${table([{h: 'Time', f: r => esc((r.timestamp || '').slice(11, 19))}, {h: 'Layer', f: r => esc(r.layer)}, {h: 'Rule', f: r => esc(r.rule)}, {h: 'Decision', f: r => pill(r.decision, r.decision === 'BLOCK' ? 'Closed' : 'Pending')}, {h: 'User', f: r => esc(r.user_id + ' (' + r.role + ')')}, {h: 'Mode', f: r => esc(r.security_mode)}, {h: 'Detail', f: r => esc(r.detail)}], d)}</div>`;
+  }
+};
+
+// ---------- actions
+function newProject() {
+  modal(`<h2>New Project</h2><input id="np_t" placeholder="Title" style="width:100%;margin:8px 0"><textarea id="np_d" rows="3" placeholder="Description" style="width:100%"></textarea><input id="np_g" placeholder="Tags (comma separated)" style="width:100%;margin:8px 0"><div class="row"><button class="p" id="np_s">Create</button><button onclick="$('modal').classList.remove('on')">Cancel</button></div><div id="merr"></div>`);
+  $('np_s').onclick = async () => { try { const r = await api('/projects', {method: 'POST', body: {title: $('np_t').value, description: $('np_d').value, tags: $('np_g').value}}); $('modal').classList.remove('on'); go('project/' + r.project_code); } catch (e) { $('merr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; } };
+}
+async function inviteReply(id, accept) { try { await api('/invites/' + id, {method: 'POST', body: {accept}}); render(); } catch (e) { alert(e.message); } }
+function msgModal(to, name) {
+  modal(`<h2>Message ${esc(name)}</h2><textarea id="mb" rows="4" style="width:100%;margin:10px 0"></textarea><div class="row"><button class="p" id="ms">Send</button><button onclick="$('modal').classList.remove('on')">Cancel</button></div><div id="merr"></div>`);
+  $('ms').onclick = async () => { try { await api('/messages', {method: 'POST', body: {to, body: $('mb').value}}); $('modal').classList.remove('on'); } catch (e) { $('merr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; } };
+}
+async function refreshBell() { try { const n = await api('/notifications'); const u = n.filter(x => !x.is_read).length; $('bb').style.display = u ? 'inline' : 'none'; $('bb').textContent = u; window.__notes = n; } catch (e) {} }
+$('bell').onclick = async () => {
+  const p = $('npanel'); if (p.style.display === 'block') { p.style.display = 'none'; return; }
+  p.innerHTML = (window.__notes || []).map(n => `<div>${n.is_read ? '' : '<b>&bull; </b>'}${esc(n.text)}<div class="mut" style="font-size:11px">${esc(n.created_on)}</div></div>`).join('') || '<div class="mut">No notifications</div>';
+  p.style.display = 'block'; try { await api('/notifications/read', {method: 'POST'}); $('bb').style.display = 'none'; } catch (e) {}
+};
+
+// ---------- global search
+let gt; const gsi = $('gsi'), gsr = $('gsr');
+gsi.oninput = () => { clearTimeout(gt); gt = setTimeout(async () => {
+  if (gsi.value.trim().length < 2) { gsr.style.display = 'none'; return; }
+  try {
+    const d = await api('/search?' + qs({q: gsi.value})), kind = {members: 'member', projects: 'project', hackathons: 'hackathon', faculty_projects: 'faculty-project'};
+    gsr.innerHTML = Object.entries(d.groups).map(([g, x]) => `<div class="g">${g.replace('_', ' ')} (${x.total})</div>` + x.items.map(i => `<div class="i" data-r="${kind[g]}/${esc(i.id)}"><b>${esc(i.title)}</b> <span class="mut">${esc(i.sub)}</span></div>`).join('')).join('') || '<div class="i mut">No matches</div>';
+    gsr.style.display = 'block';
+  } catch (e) { gsr.innerHTML = `<div class="i err">${esc(e.message)}</div>`; gsr.style.display = 'block'; }
+}, 250); };
+gsr.onclick = e => { const i = e.target.closest('.i'); if (i && i.dataset.r) { gsr.style.display = 'none'; gsi.value = ''; go(i.dataset.r); } };
+document.addEventListener('click', e => { if (!e.target.closest('#gs')) gsr.style.display = 'none'; });
+
+// ---------- extensions
+async function loadExtensions() {
+  if (window.__extLoaded) { HUB.onSignIn.forEach(f => f(HUB.user)); return; }
+  window.__extLoaded = true;
+  try {
+    for (const x of await api('/extensions')) await new Promise(res => { const s = document.createElement('script'); s.src = API_BASE + x.script; s.onload = res; s.onerror = () => { console.warn('extension failed', x.id); res(); }; document.head.appendChild(s); });
+    HUB.onSignIn.forEach(f => { try { f(HUB.user); } catch (e) { console.error(e); } });
+  } catch (e) { console.warn('extensions unavailable', e); }
+}
+loadAccounts();
+const saved = sessionStorage.getItem('hub_user'); if (saved) signIn(saved);
+</script>
+</body>
+</html>

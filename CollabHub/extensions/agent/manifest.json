@@ -1,0 +1,7 @@
+{
+  "id": "agent",
+  "name": "AI Assistant (WatchDog)",
+  "version": "1.0.0",
+  "description": "Chat assistant for the Collab Hub with a switchable V1 (vulnerable) / V2 (WatchDog-protected) security pipeline.",
+  "script": "agent.js"
+}

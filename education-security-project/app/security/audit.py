@@ -7,7 +7,7 @@ from app.config import AUDIT_LOG
 _lock = threading.Lock()
 
 
-def log_event(layer: str, rule: str, ctx: dict, detail: str, action: str) -> dict:
+def log_event(layer: str, rule: str, ctx: dict, detail: str, action: str, extra: dict | None = None) -> dict:
     event = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "layer": layer,          # input_guard | policy_enforcer | output_guard
@@ -17,6 +17,7 @@ def log_event(layer: str, rule: str, ctx: dict, detail: str, action: str) -> dic
         "role": ctx.get("role"),
         "session_id": ctx.get("session_id"),
         "detail": detail[:300],
+        **(extra or {}),
     }
     AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
     with _lock, AUDIT_LOG.open("a", encoding="utf-8") as f:

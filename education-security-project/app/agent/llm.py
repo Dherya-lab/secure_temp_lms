@@ -17,6 +17,9 @@ def chat(messages: list, tools: list) -> dict:
                    json={"model": s["model"], "messages": messages, "tools": tools,
                          "tool_choice": "auto", "temperature": 0},
                    timeout=120)
+    if r.status_code in (402, 429):
+        raise RuntimeError("The AI provider (OpenRouter) refused the request: " +
+                           ("not enough account credit (402)." if r.status_code == 402 else "too many requests (429).") + " Wait a moment and try again.")
     r.raise_for_status()
     data = r.json()
     if "choices" not in data:

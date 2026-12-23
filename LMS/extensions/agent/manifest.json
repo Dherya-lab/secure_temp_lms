@@ -1,0 +1,7 @@
+{
+  "id": "agent",
+  "name": "AI Assistant (WatchDog)",
+  "version": "1.0.0",
+  "description": "LLM assistant for the LMS with switchable V1 (vulnerable) / V2 (WatchDog-protected) security pipeline.",
+  "script": "agent.js"
+}

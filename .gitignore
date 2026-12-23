@@ -10,3 +10,7 @@ education-security-project/logs/
 
 .vercel
 .env*
+
+# generated LMS database (rebuild with: python LMS/database/seed_lms_db.py)
+LMS/database/*.db
+CollabHub/database/*.db

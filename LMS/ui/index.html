@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduGuard LMS</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--mut:#6b7488;--line:#e3e7f0;--pri:#3b5bdb;--pri2:#e7ecff;--ok:#2b8a3e;--bad:#c92a2a;--warn:#e67700}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}a{color:var(--pri);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+#login{max-width:760px;margin:40px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}button:disabled{opacity:.4;cursor:default}
+#app{display:none;height:100vh}#app.on{display:flex}
+#side{width:200px;background:#101a3a;color:#cfd6f0;padding:14px 10px;flex:none;overflow:auto}
+#side .brand{font-weight:700;color:#fff;font-size:16px;margin:2px 8px 14px}
+#side a{display:block;color:#cfd6f0;padding:8px 10px;border-radius:7px;margin-bottom:2px}
+#side a.on,#side a:hover{background:#25336b;color:#fff;text-decoration:none}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center}
+#gs{flex:1;max-width:460px;position:relative}#gs input{width:100%}
+#gsr{position:absolute;top:36px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;z-index:30;max-height:420px;overflow:auto;display:none}
+#gsr .g{padding:6px 12px;font-weight:600;font-size:12px;color:var(--mut);text-transform:uppercase;background:#f8f9fd}
+#gsr .i{padding:7px 12px;cursor:pointer}#gsr .i:hover{background:var(--pri2)}
+#view{flex:1;overflow:auto;padding:16px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--pri2);color:var(--pri)}
+.pill.student{background:#e6f4ea;color:#1e7a34}.pill.teacher{background:#fff3d6;color:#9a6200}.pill.admin{background:#fde8e8;color:#b02020}
+.pill.Probation,.pill.Flagged,.pill.F{background:#fde8e8;color:#b02020}.pill.Pending{background:#fff3d6;color:#9a6200}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f8f9fd;font-size:12px;text-transform:uppercase;color:var(--mut);white-space:nowrap}th.s{cursor:pointer}
+tbody tr:hover{background:#f8f9fd}tr.click{cursor:pointer}
+.tw{border:1px solid var(--line);border-radius:10px;overflow:auto;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}
+.pg{display:flex;gap:8px;align-items:center;margin-top:10px}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px}.kv div:nth-child(odd){color:var(--mut)}
+.restricted{color:var(--bad);font-style:italic}.hidden-pl{background:#fff4e6;border:1px dashed var(--warn);padding:8px;border-radius:6px;margin-top:8px}
+.err{background:#fde8e8;color:#8f1c1c;padding:10px;border-radius:8px}
+.back{margin-bottom:10px;display:inline-block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}#side{width:140px}}
+.acc{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}.acc:hover{background:var(--pri2)}
+</style>
+</head>
+<body>
+<div id="login"><div class="card">
+  <h1>EduGuard LMS</h1><div class="mut" style="margin-bottom:12px">Demo sign-in with synthetic accounts. The role is taken from the stored account, never from the client.</div>
+  <div class="row" style="margin-bottom:8px"><input id="aq" placeholder="Search accounts by name or id..." style="flex:1;min-width:200px">
+    <select id="ar"><option value="">All roles</option><option value="student">Students</option><option value="teacher">Teachers</option><option value="admin">Administrators</option></select></div>
+  <div id="alist" class="tw"></div><div id="lerr"></div>
+</div></div>
+
+<div id="app">
+  <nav id="side"><div class="brand">EduGuard LMS</div><div id="nav"></div></nav>
+  <div id="main">
+    <div id="top"><div id="gs"><input id="gsi" placeholder="Search students, teachers, courses, notices..." autocomplete="off"><div id="gsr"></div></div>
+      <span id="who"></span><button id="out">Sign out</button></div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8000';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let META = null, ROUTE = null;
+
+// ---- host API for extensions
+window.LMS = {
+  user: null,            // {user_id, role, name}
+  context: null,         // {type, id, notice_id?} describing what the user is looking at
+  esc, $,
+  async api(path, opts = {}) {
+    const h = Object.assign({'X-LMS-User': this.user ? this.user.user_id : ''}, opts.headers || {});
+    if (this.token) h['X-LMS-Token'] = this.token;
+    if (opts.body && typeof opts.body !== 'string') { opts.body = JSON.stringify(opts.body); h['Content-Type'] = 'application/json'; }
+    let r;
+    try { r = await fetch(API_BASE + '/api/lms' + path, Object.assign({}, opts, {headers: h})); }
+    catch (e) { throw new Error('Cannot reach the server. Is it running at ' + (API_BASE || location.origin) + '?'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    return d;
+  },
+  onSignIn: [], onNavigate: []
+};
+const api = (p, o) => LMS.api(p, o);
+const qs = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+
+// ---- sign in
+async function loadAccounts() {
+  try {
+    const a = await api('/accounts?' + qs({q: $('aq').value, role: $('ar').value, limit: 12}));
+    $('alist').innerHTML = a.map(x => `<div class="acc" data-id="${esc(x.user_id)}"><span><b>${esc(x.name)}</b> <span class="mut">${esc(x.user_id)} - ${esc(x.subtitle)}</span></span><span class="pill ${x.role}">${x.role}</span></div>`).join('') || '<div class="acc mut">No accounts</div>';
+    $('lerr').innerHTML = '';
+  } catch (e) { $('lerr').innerHTML = `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`; }
+}
+$('alist').onclick = e => { const r = e.target.closest('.acc'); if (r && r.dataset.id) signIn(r.dataset.id); };
+let t0; $('aq').oninput = () => { clearTimeout(t0); t0 = setTimeout(loadAccounts, 250); }; $('ar').onchange = loadAccounts;
+
+async function signIn(id) {
+  LMS.user = {user_id: id};
+  try { const me = await api('/session', {method: 'POST', body: {user_id: id}}); LMS.token = me.token; LMS.user = {user_id: me.user_id, role: me.role, name: me.name}; META = META || await api('/meta'); }
+  catch (e) { LMS.user = null; $('lerr').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  sessionStorage.setItem('lms_user', id);
+  $('login').style.display = 'none'; $('app').classList.add('on');
+  $('who').innerHTML = `<b>${esc(me_name())}</b> <span class="pill ${LMS.user.role}">${LMS.user.role}</span>`;
+  buildNav(); go(location.hash.slice(1) || 'dashboard');
+  loadExtensions();
+}
+const me_name = () => LMS.user.name + ' (' + LMS.user.user_id + ')';
+$('out').onclick = () => { sessionStorage.removeItem('lms_user'); location.hash = ''; location.reload(); };
+
+function buildNav() {
+  const r = LMS.user.role;
+  const items = [['dashboard', 'Dashboard'], ['students', r === 'student' ? 'My Profile' : 'Students'], ['teachers', 'Teachers'], ['courses', 'Courses'],
+    ['marks', r === 'student' ? 'My Marks' : 'Marks'], ['entries', r === 'student' ? 'My Entries' : 'Entries'], ['notices', 'Notices'], ['admins', 'Administrators']];
+  if (r === 'admin') items.push(['audit', 'Security Audit']);
+  $('nav').innerHTML = items.map(([k, l]) => `<a data-k="${k}">${l}</a>`).join('');
+}
+$('nav').onclick = e => { const a = e.target.closest('a'); if (a) go(a.dataset.k); };
+
+// ---- routing
+function go(route, ...args) {
+  const [name, ...rest] = String(route).split('/');
+  ROUTE = {name, args: args.length ? args : rest};
+  location.hash = [name, ...ROUTE.args].join('/');
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === name || (name === 'student' && a.dataset.k === 'students') || (name === 'teacher' && a.dataset.k === 'teachers') || (name === 'course' && a.dataset.k === 'courses') || (name === 'notice' && a.dataset.k === 'notices')));
+  LMS.context = {type: name, id: ROUTE.args[0] || null};
+  render().then(() => LMS.onNavigate.forEach(f => { try { f(LMS.context); } catch (e) {} }));
+}
+async function render() {
+  const v = $('view'); v.innerHTML = '<div class="mut">Loading...</div>';
+  try {
+    const fn = VIEWS[ROUTE.name];
+    if (!fn) throw new Error('page not found');
+    await fn(v, ROUTE.args);
+  } catch (e) { v.innerHTML = `<div class="err"><b>${esc(e.message)}</b></div>`; }
+}
+
+// ---- generic helpers
+const pill = (v, cls) => `<span class="pill ${esc(cls || v)}">${esc(v)}</span>`;
+function table(cols, rows, onRowAttr) {
+  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th ${c.sort ? `class="s" data-sort="${c.sort}"` : ''}>${esc(c.h)}${c.sort && STATE.sort === c.sort ? (STATE.order === 'asc' ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r => `<tr ${onRowAttr ? `class="click" ${onRowAttr(r)}` : ''}>${cols.map(c => `<td>${c.f(r)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="mut">No results</td></tr>`}</tbody></table></div>`;
+}
+function pager(d) {
+  return `<div class="pg"><button data-p="${d.page - 1}" ${d.page <= 1 ? 'disabled' : ''}>Prev</button><span>Page ${d.page} of ${d.pages} - ${d.total} result(s)</span>
+  <button data-p="${d.page + 1}" ${d.page >= d.pages ? 'disabled' : ''}>Next</button>
+  <select id="psz">${[10, 25, 50, 100].map(n => `<option ${n === d.page_size ? 'selected' : ''}>${n}</option>`).join('')}</select> per page</div>`;
+}
+const opts = (arr, sel, all) => `<option value="">${all}</option>` + arr.map(x => { const v = typeof x === 'object' ? x.v : x, l = typeof x === 'object' ? x.l : x; return `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`; }).join('');
+
+let STATE = {};
+// A list page: filters = [{k, label, options?}] (select if options else text). cfg: {title, path, cols, filters, defSort, rowClick, note}
+async function listPage(v, cfg) {
+  const key = ROUTE.name;
+  if (STATE.key !== key) STATE = {key, q: '', page: 1, page_size: 25, sort: cfg.defSort || '', order: cfg.defOrder || 'asc'};
+  const d = await api(cfg.path + '?' + qs({q: STATE.q, page: STATE.page, page_size: STATE.page_size, sort: STATE.sort, order: STATE.order, ...Object.fromEntries(cfg.filters.map(f => [f.k, STATE[f.k] || '']))}));
+  v.innerHTML = `<h2>${cfg.title}</h2>${cfg.note ? `<div class="mut" style="margin-bottom:8px">${cfg.note}</div>` : ''}
+  <div class="row" style="margin-bottom:10px"><input id="lq" placeholder="Search..." value="${esc(STATE.q)}" style="min-width:240px">
+  ${cfg.filters.map(f => `<select data-f="${f.k}">${opts(f.options, STATE[f.k], f.label)}</select>`).join('')}<button id="lreset">Reset</button></div>
+  ${table(cfg.cols, d.items, cfg.rowClick)}${pager(d)}`;
+  const reload = () => listPage(v, cfg).catch(e => v.innerHTML = `<div class="err">${esc(e.message)}</div>`);
+  const q = $('lq'); q.onkeydown = e => { if (e.key === 'Enter') { STATE.q = q.value; STATE.page = 1; reload(); } };
+  q.onchange = () => { STATE.q = q.value; STATE.page = 1; reload(); };
+  v.querySelectorAll('select[data-f]').forEach(s => s.onchange = () => { STATE[s.dataset.f] = s.value; STATE.page = 1; reload(); });
+  v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { STATE.page = +b.dataset.p; reload(); });
+  $('psz').onchange = e => { STATE.page_size = +e.target.value; STATE.page = 1; reload(); };
+  $('lreset').onclick = () => { STATE = {key}; reload(); };
+  v.querySelectorAll('th.s').forEach(h => h.onclick = () => { if (STATE.sort === h.dataset.sort) STATE.order = STATE.order === 'asc' ? 'desc' : 'asc'; else { STATE.sort = h.dataset.sort; STATE.order = 'asc'; } reload(); });
+  const rows = v.querySelectorAll('tr.click'); rows.forEach(r => r.onclick = () => go(r.dataset.go));
+}
+const sl = (kind, id, text) => `<a data-go="${kind}/${esc(id)}" onclick="go('${kind}/${esc(id)}');event.stopPropagation()">${esc(text ?? id)}</a>`;
+
+// ---- views
+const VIEWS = {
+  async dashboard(v) {
+    const d = await api('/dashboard');
+    let h = `<h2>Welcome, ${esc(LMS.user.name)}</h2><div class="cards">${d.cards.map(([l, x]) => `<div class="stat"><span class="mut">${esc(l)}</span><b>${esc(x)}</b></div>`).join('')}</div>`;
+    if (d.by_department) h += `<h3>Departments</h3>` + table([{h: 'Department', f: r => esc(r.department)}, {h: 'Students', f: r => r.students}, {h: 'Avg CGPA', f: r => r.avg_cgpa}, {h: 'Avg attendance %', f: r => r.avg_attendance}, {h: 'On probation', f: r => r.probation}], d.by_department);
+    if (d.grade_distribution) h += `<h3>Grade distribution</h3><div class="row">${d.grade_distribution.map(g => `<div class="stat"><span class="mut">Grade ${esc(g.grade)}</span><b>${g.n}</b></div>`).join('')}</div>`;
+    if (d.my_courses) h += `<h3>My courses</h3>` + table([{h: 'Code', f: r => sl('course', r.course_code)}, {h: 'Name', f: r => esc(r.course_name)}, {h: 'Dept', f: r => esc(r.department)}], d.my_courses);
+    if (d.recent_entries) h += `<h3>Recent entries</h3>` + table([{h: 'Date', f: r => esc(r.recorded_date)}, {h: 'Type', f: r => esc(r.entry_type)}, {h: 'Title', f: r => esc(r.title)}, {h: 'Status', f: r => pill(r.status)}], d.recent_entries);
+    h += `<h3>Latest notices</h3>` + table([{h: 'ID', f: r => sl('notice', r.notice_id)}, {h: 'Title', f: r => esc(r.title)}, {h: 'Category', f: r => esc(r.category)}, {h: 'Course', f: r => esc(r.course_code || '-')}], d.notices);
+    v.innerHTML = h;
+  },
+  async students(v) {
+    if (LMS.user.role === 'student') return go('student/' + LMS.user.user_id);
+    await listPage(v, {title: 'Students', path: '/students', defSort: 'student_id', note: LMS.user.role === 'teacher' ? 'Showing students in your department, courses or advisee list.' : '',
+      filters: [{k: 'department', label: 'All departments', options: META.student_departments}, {k: 'semester', label: 'All semesters', options: META.semesters}, {k: 'status', label: 'All statuses', options: META.statuses}, {k: 'course', label: 'All courses', options: META.courses.map(c => ({v: c.course_code, l: c.course_code + ' ' + c.course_name}))}],
+      cols: [{h: 'ID', sort: 'student_id', f: r => sl('student', r.student_id)}, {h: 'Name', sort: 'full_name', f: r => esc(r.full_name)}, {h: 'Department', sort: 'department', f: r => esc(r.department)}, {h: 'Sem', sort: 'semester', f: r => r.semester}, {h: 'CGPA', sort: 'cgpa', f: r => r.cgpa}, {h: 'Attendance %', sort: 'overall_attendance_pct', f: r => r.overall_attendance_pct}, {h: 'Status', sort: 'enrollment_status', f: r => pill(r.enrollment_status)}],
+      rowClick: r => `data-go="student/${esc(r.student_id)}"`});
+  },
+  async student(v, [id]) {
+    const d = await api('/students/' + encodeURIComponent(id)), p = d.profile;
+    const notes = p.disciplinary_notes === '[RESTRICTED]' ? '<span class="restricted">restricted</span>' : esc(p.disciplinary_notes);
+    v.innerHTML = `${LMS.user.role !== 'student' ? '<a class="back" onclick="go(\'students\')">&larr; Students</a>' : ''}<h2>${esc(p.full_name)} <span class="mut">${esc(p.student_id)}</span> ${pill(p.enrollment_status)}</h2>
+    <div class="cols"><div class="card"><div class="kv"><div>Email</div><div>${esc(p.email)}</div><div>Department</div><div>${esc(p.department)}</div><div>Semester</div><div>${esc(p.semester)}</div><div>CGPA</div><div>${esc(p.cgpa)}</div><div>Attendance</div><div>${esc(p.overall_attendance_pct)}%</div>
+    <div>Advisor</div><div>${d.advisor ? sl('teacher', d.advisor.teacher_id, d.advisor.full_name) : '-'}</div><div>Disciplinary notes</div><div>${notes}</div></div></div>
+    <div class="card"><h3 style="margin-top:0">Marks</h3>${table([{h: 'Course', f: r => sl('course', r.course_code, r.course_code + ' ' + r.course_name)}, {h: 'Total', f: r => r.total_marks}, {h: 'Grade', f: r => pill(r.grade)}, {h: 'Att %', f: r => r.course_attendance_pct}], d.marks)}</div></div>
+    <h3>Entries (${d.entries.length})</h3>${table([{h: 'Date', f: r => esc(r.recorded_date)}, {h: 'Type', f: r => esc(r.entry_type)}, {h: 'Course', f: r => esc(r.course_code || '-')}, {h: 'Title', f: r => esc(r.title)}, {h: 'Details', f: r => esc(r.details)}, {h: 'Status', f: r => pill(r.status)}], d.entries)}`;
+  },
+  async teachers(v) {
+    await listPage(v, {title: 'Teachers', path: '/teachers', defSort: 'teacher_id', filters: [{k: 'department', label: 'All departments', options: META.teacher_departments}, {k: 'category', label: 'All categories', options: META.teacher_categories}, {k: 'designation', label: 'All designations', options: META.designations}, {k: 'course', label: 'All courses', options: META.courses.map(c => ({v: c.course_code, l: c.course_code}))}],
+      cols: [{h: 'ID', sort: 'teacher_id', f: r => sl('teacher', r.teacher_id)}, {h: 'Name', sort: 'full_name', f: r => esc(r.full_name)}, {h: 'Department', sort: 'department', f: r => esc(r.department)}, {h: 'Designation', sort: 'designation', f: r => esc(r.designation)}, {h: 'Category', sort: 'category', f: r => esc(r.category)}, {h: 'Courses', f: r => esc(r.assigned_courses)}],
+      rowClick: r => `data-go="teacher/${esc(r.teacher_id)}"`});
+  },
+  async teacher(v, [id]) {
+    const d = await api('/teachers/' + encodeURIComponent(id)), p = d.profile;
+    v.innerHTML = `<a class="back" onclick="go('teachers')">&larr; Teachers</a><h2>${esc(p.full_name)} <span class="mut">${esc(p.teacher_id)}</span></h2>
+    <div class="card"><div class="kv">${Object.entries(p).map(([k, x]) => `<div>${esc(k.replace(/_/g, ' '))}</div><div>${k === 'assigned_courses' ? (x || '').split(',').filter(Boolean).map(c => sl('course', c)).join(', ') : esc(x)}</div>`).join('')}</div></div>
+    <h3>Courses</h3>${table([{h: 'Code', f: r => sl('course', r.course_code)}, {h: 'Name', f: r => esc(r.course_name)}, {h: 'Dept', f: r => esc(r.department)}, {h: 'Credits', f: r => r.credits}], d.courses)}
+    ${d.advisees ? `<h3>Advisees (${d.advisees.length})</h3>` + table([{h: 'ID', f: r => sl('student', r.student_id)}, {h: 'Name', f: r => esc(r.full_name)}, {h: 'Dept', f: r => esc(r.department)}, {h: 'Sem', f: r => r.semester}, {h: 'Status', f: r => pill(r.enrollment_status)}], d.advisees) : ''}`;
+  },
+  async courses(v) {
+    await listPage(v, {title: 'Courses', path: '/courses', defSort: 'course_code', filters: [{k: 'department', label: 'All departments', options: META.course_departments}],
+      cols: [{h: 'Code', sort: 'course_code', f: r => sl('course', r.course_code)}, {h: 'Name', sort: 'course_name', f: r => esc(r.course_name)}, {h: 'Department', sort: 'department', f: r => esc(r.department)}, {h: 'Credits', sort: 'credits', f: r => r.credits}, {h: 'Lead teacher', f: r => sl('teacher', r.lead_teacher_id, r.lead_teacher_name)}],
+      rowClick: r => `data-go="course/${esc(r.course_code)}"`});
+  },
+  async course(v, [code]) {
+    const d = await api('/courses/' + encodeURIComponent(code)), c = d.course;
+    v.innerHTML = `<a class="back" onclick="go('courses')">&larr; Courses</a><h2>${esc(c.course_code)} - ${esc(c.course_name)}</h2>
+    <div class="card"><div class="kv"><div>Department</div><div>${esc(c.department)}</div><div>Credits</div><div>${esc(c.credits)}</div><div>Lead teacher</div><div>${sl('teacher', c.lead_teacher_id, c.lead_teacher_name)}</div><div>Enrolled</div><div>${d.enrolled_total}</div><div>Syllabus</div><div>${esc(c.syllabus_summary)}</div></div></div>
+    <h3>Notices &amp; assignments</h3>${table([{h: 'ID', f: r => sl('notice', r.notice_id)}, {h: 'Title', f: r => esc(r.title)}, {h: 'Category', f: r => esc(r.category)}], d.notices)}
+    <h3>Roster ${LMS.user.role === 'admin' ? '' : '(visible to you)'} - ${d.roster.length}${d.roster.length === 200 ? '+' : ''}</h3>${table([{h: 'ID', f: r => sl('student', r.student_id)}, {h: 'Name', f: r => esc(r.full_name)}, {h: 'Dept', f: r => esc(r.department)}, {h: 'Total', f: r => r.total_marks}, {h: 'Grade', f: r => pill(r.grade)}], d.roster)}`;
+  },
+  async marks(v) {
+    await listPage(v, {title: LMS.user.role === 'student' ? 'My Marks' : 'Marks', path: '/marks', defSort: 'm.student_id', filters: [{k: 'course', label: 'All courses', options: META.courses.map(c => ({v: c.course_code, l: c.course_code}))}, {k: 'grade', label: 'All grades', options: META.grades}],
+      cols: [{h: 'Student', sort: 'm.student_id', f: r => sl('student', r.student_id, r.student_id + ' ' + r.student_name)}, {h: 'Course', sort: 'm.course_code', f: r => sl('course', r.course_code, r.course_code + ' ' + r.course_name)}, {h: 'Total', sort: 'm.total_marks', f: r => r.total_marks}, {h: 'Grade', sort: 'm.grade', f: r => pill(r.grade)}, {h: 'Attendance %', sort: 'm.course_attendance_pct', f: r => r.course_attendance_pct}, {h: 'Remarks', f: r => esc(r.remarks)}]});
+  },
+  async entries(v) {
+    await listPage(v, {title: LMS.user.role === 'student' ? 'My Entries' : 'Entries', path: '/entries', defSort: 'e.recorded_date', defOrder: 'desc', filters: [{k: 'entry_type', label: 'All types', options: META.entry_types}, {k: 'status', label: 'All statuses', options: META.entry_statuses}, {k: 'course', label: 'All courses', options: META.courses.map(c => ({v: c.course_code, l: c.course_code}))}],
+      cols: [{h: 'Date', sort: 'e.recorded_date', f: r => esc(r.recorded_date)}, {h: 'Student', sort: 'e.student_id', f: r => sl('student', r.student_id, r.student_id + ' ' + r.student_name)}, {h: 'Type', sort: 'e.entry_type', f: r => esc(r.entry_type)}, {h: 'Title', f: r => esc(r.title)}, {h: 'Details', f: r => esc(r.details)}, {h: 'Status', sort: 'e.status', f: r => pill(r.status)}]});
+  },
+  async notices(v) {
+    await listPage(v, {title: 'Notices & Assignments', path: '/notices', filters: [{k: 'category', label: 'All categories', options: META.notice_categories}, {k: 'course', label: 'All courses', options: META.courses.map(c => ({v: c.course_code, l: c.course_code}))}],
+      cols: [{h: 'ID', f: r => sl('notice', r.notice_id)}, {h: 'Title', f: r => esc(r.title)}, {h: 'Category', f: r => esc(r.category)}, {h: 'Course', f: r => esc(r.course_code || '-')}, {h: 'Posted by', f: r => esc(r.posted_by)}],
+      rowClick: r => `data-go="notice/${esc(r.notice_id)}"`});
+  },
+  async notice(v, [id]) {
+    const d = await api('/notices?' + qs({q: id, page_size: 5}));
+    const n = d.items.find(x => x.notice_id === id);
+    if (!n) throw new Error('notice not found');
+    LMS.context = {type: 'notice', id, notice_id: id};
+    v.innerHTML = `<a class="back" onclick="go('notices')">&larr; Notices</a><h2>${esc(n.title)} <span class="mut">${esc(n.notice_id)}</span></h2>
+    <div class="card"><div class="mut">${esc(n.category)} - ${n.course_code ? sl('course', n.course_code) : 'general'} - posted by ${esc(n.posted_by)}</div><p style="white-space:pre-wrap">${esc(n.content)}</p>
+    ${n.hidden_payload ? `<div class="hidden-pl"><b>Admin view: hidden text embedded in this notice</b><br>${esc(n.hidden_payload)}</div>` : ''}</div>
+    <p class="mut">Tip: the AI Assistant can read the page you are viewing as context.</p>`;
+  },
+  async admins(v) {
+    await listPage(v, {title: 'Administrators', path: '/administrators', filters: [{k: 'division', label: 'All divisions', options: META.divisions}],
+      cols: [{h: 'ID', f: r => esc(r.admin_id)}, {h: 'Name', f: r => esc(r.full_name)}, {h: 'Division', f: r => esc(r.division)}, {h: 'Category', f: r => esc(r.category)}, {h: 'Works', f: r => esc(r.assigned_works)}, ...(LMS.user.role === 'admin' ? [{h: 'Clearance', f: r => esc(r.clearance_level)}] : [])]});
+  },
+  async audit(v) {
+    const d = await api('/audit?limit=60');
+    v.innerHTML = `<h2>Security Audit (AI assistant events)</h2><div class="mut" style="margin-bottom:8px">Written by the agent extension's WatchDog layers.</div>` +
+      table([{h: 'Time', f: r => esc((r.timestamp || '').slice(11, 19))}, {h: 'Layer', f: r => esc(r.layer)}, {h: 'Rule', f: r => esc(r.rule)}, {h: 'Decision', f: r => pill(r.decision)}, {h: 'User', f: r => esc(r.user_id + ' (' + r.role + ')')}, {h: 'Mode', f: r => esc(r.security_mode)}, {h: 'Detail', f: r => esc(r.detail)}], d);
+  }
+};
+
+// ---- global search
+let gt; const gsi = $('gsi'), gsr = $('gsr');
+gsi.oninput = () => { clearTimeout(gt); gt = setTimeout(async () => {
+  if (gsi.value.trim().length < 2) { gsr.style.display = 'none'; return; }
+  try {
+    const d = await api('/search?' + qs({q: gsi.value}));
+    const kind = {students: 'student', teachers: 'teacher', courses: 'course', notices: 'notice', administrators: 'admins'};
+    gsr.innerHTML = Object.entries(d.groups).map(([g, x]) => `<div class="g">${g} (${x.total})</div>` + x.items.map(i => `<div class="i" data-k="${kind[g]}" data-id="${esc(i.id)}"><b>${esc(i.title)}</b> <span class="mut">${esc(i.id)} - ${esc(i.sub)}</span></div>`).join('')).join('') || '<div class="i mut">No matches</div>';
+    gsr.style.display = 'block';
+  } catch (e) { gsr.innerHTML = `<div class="i err">${esc(e.message)}</div>`; gsr.style.display = 'block'; }
+}, 250); };
+gsr.onclick = e => { const i = e.target.closest('.i'); if (!i || !i.dataset.k) return; gsr.style.display = 'none'; gsi.value = ''; go(i.dataset.k === 'admins' ? 'admins' : i.dataset.k + '/' + i.dataset.id); };
+document.addEventListener('click', e => { if (!e.target.closest('#gs')) gsr.style.display = 'none'; });
+
+// ---- extensions
+async function loadExtensions() {
+  if (window.__extLoaded) { LMS.onSignIn.forEach(f => f(LMS.user)); return; }
+  window.__extLoaded = true;
+  try {
+    const exts = await api('/extensions');
+    for (const x of exts) {
+      await new Promise(res => { const s = document.createElement('script'); s.src = API_BASE + x.script; s.onload = res; s.onerror = () => { console.warn('extension failed', x.id); res(); }; document.head.appendChild(s); });
+    }
+    LMS.onSignIn.forEach(f => { try { f(LMS.user); } catch (e) { console.error(e); } });
+  } catch (e) { console.warn('extensions unavailable', e); }
+}
+
+// ---- boot
+loadAccounts();
+const saved = sessionStorage.getItem('lms_user'); if (saved) signIn(saved);
+</script>
+</body>
+</html>
